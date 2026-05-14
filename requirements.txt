@@ -1,0 +1,16 @@
+# Core data handling and evaluation
+numpy
+pandas
+requests
+tqdm
+
+# Optional helpers used by perturbation/expression utilities
+scipy
+anndata
+
+# Notebook workflow
+jupyter
+ipykernel
+
+# Local LLM inference. Requires a compatible Linux/CUDA environment.
+vllm
