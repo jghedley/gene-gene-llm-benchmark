@@ -73,11 +73,12 @@ gold `answer`, metadata, and the expected output schema.
 
 ## Python Dependencies
 
-Create a conda environment and install the Python dependencies with:
+Create a Python virtual environment and install the Python dependencies with:
 
 ```bash
-conda create -n ggi-llm python=3.12
-conda activate ggi-llm
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 

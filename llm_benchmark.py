@@ -635,6 +635,7 @@ def run_vllm_benchmark(
     enforce_eager: Optional[bool] = None,
     extra_llm_kwargs: Optional[Dict[str, Any]] = None,
     reasoning_stop: Optional[Sequence[str]] = None,
+    use_chat_template: bool = False,
     show_progress: bool = True,
 ) -> List[Dict[str, Any]]:
     """Run a local vLLM benchmark over a JSONL question file."""
@@ -665,6 +666,15 @@ def run_vllm_benchmark(
         enforce_eager=enforce_eager,
         extra_llm_kwargs=extra_llm_kwargs,
     )
+    tokenizer = None
+    if use_chat_template:
+        from transformers import AutoTokenizer
+
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_name,
+            trust_remote_code=trust_remote_code,
+        )
+
 
     grouped: Dict[Tuple[str, ...], List[Dict[str, Any]]] = defaultdict(list)
     for item in questions:
@@ -709,15 +719,22 @@ def run_vllm_benchmark(
 
         for start in batch_range:
             batch_items = group_items[start : start + batch_size]
-            prompts = [
-                build_prompt(
+            prompts = []
+            for item in batch_items:
+                prompt = build_prompt(
                     item,
                     choices,
                     include_biology_instructions=include_biology_instructions,
                     response_mode=response_mode,
                 )
-                for item in batch_items
-            ]
+                if tokenizer is not None:
+                    prompt = tokenizer.apply_chat_template(
+                        [{"role": "user", "content": prompt}],
+                        tokenize=False,
+                        add_generation_prompt=True,
+                    )
+                prompts.append(prompt)
+
             outputs = llm.generate(prompts, sampling_params=sampling_params)
 
             for item, output in zip(batch_items, outputs):
